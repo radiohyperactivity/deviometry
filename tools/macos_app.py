@@ -22,7 +22,7 @@ from pathlib import Path
 NAME = "Deviometry"
 # How macOS recognises the app, and where it keeps its settings. Don't change it once
 # people have installed the app.
-IDENTIFIER = "io.github.radiohyperactivity.deviometry"
+IDENTIFIER = "com.radiohyperactivity.deviometry"
 # The oldest macOS the Rust compiler supports on Apple silicon.
 MINIMUM_MACOS = "11.0"
 DOCUMENTS = ["README.md", "MEASUREMENT.md", "LICENSE", "THIRD-PARTY.md", "licences"]

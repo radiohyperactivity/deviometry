@@ -192,7 +192,7 @@ key.
 The signature shows the name registered with Apple. A release stops with an error if any of the
 secrets is missing, rather than publishing an unsigned app.
 
-The app is recognised by macOS as `io.github.radiohyperactivity.deviometry`, set in
+The app is recognised by macOS as `com.radiohyperactivity.deviometry`, set in
 [macos_app.py](tools/macos_app.py). Don't change that once people have installed the app.
 
 ## Distributing the program
