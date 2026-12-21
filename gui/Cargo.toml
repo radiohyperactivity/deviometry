@@ -1,0 +1,15 @@
+[package]
+name = "gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "deviometry"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.38.1"
+engine = { path = "../engine" }
+sources = { path = "../sources" }

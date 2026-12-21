@@ -1,0 +1,4 @@
+# Include Microsoft's C runtime in the program, so it runs on PCs without the
+# Visual C++ Redistributable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

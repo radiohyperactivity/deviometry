@@ -1,0 +1,166 @@
+# Building Deviometry
+
+This explains how to build a standalone program for Windows, Linux and macOS. The RTL-SDR driver is
+compiled in, so the result is a single file with no RTL-SDR library to install.
+
+Build on the system you are building for: Windows on Windows, Linux on Linux, macOS on macOS.
+
+| Platform | Program file | Build tested |
+|---|---|---|
+| Windows | `target\release\deviometry.exe` | Yes, on Windows 11 (x64) |
+| Linux | `target/release/deviometry` | Yes, on Ubuntu 24.04 (x86-64), without a dongle |
+| macOS | `target/release/deviometry` | **Not yet** |
+
+The first build downloads the Rust libraries, so it needs an internet connection. It takes about
+one to five minutes; later builds are quicker.
+
+The build needs Rust 1.96 or later. To update an existing installation, run `rustup update`.
+
+## Windows
+
+1. Install the [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) and select
+   **Desktop development with C++**. Any edition of Visual Studio with that option works too.
+2. Install [Rust](https://rustup.rs/) with the default options, then open a new terminal.
+3. In the project folder, run:
+
+   ```powershell
+   cargo build --release --locked
+   ```
+
+The program runs on other Windows PCs without the Visual C++ Redistributable, because
+`.cargo/config.toml` builds Microsoft's C runtime into it. Each user still has to install the
+dongle's USB driver once: see [Windows in the README](README.md#windows).
+
+The program is not signed, so Windows may show a SmartScreen warning when someone downloads and
+opens it.
+
+## Linux
+
+1. Install a C compiler. On Debian and Ubuntu:
+
+   ```bash
+   sudo apt install build-essential curl
+   ```
+
+2. Install Rust, then open a new terminal:
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+
+3. In the project folder, run:
+
+   ```bash
+   cargo build --release --locked
+   ```
+
+**Build on the oldest distribution you want to support.** The program needs the same or a newer
+version of the system's C library (glibc) than the computer it was built on. Built on Ubuntu 24.04,
+it needs glibc 2.39.
+
+**What users need:**
+
+- Permission to use the dongle: see [Linux in the README](README.md#linux). Include the file
+  `rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules` with the program, since those steps use it.
+- The usual desktop graphics libraries, which most desktop systems already have. On X11 the program
+  also needs `libxkbcommon-x11`, and stops at startup without it. On Debian and Ubuntu:
+
+  ```bash
+  sudo apt install libxkbcommon-x11-0
+  ```
+
+## macOS
+
+These steps have not been tested yet.
+
+1. Install Apple's command line tools:
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. Install Rust, then open a new terminal:
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+
+3. In the project folder, run:
+
+   ```bash
+   cargo build --release --locked
+   ```
+
+This builds for the type of Mac you are using. For one file that runs on both Apple silicon and
+Intel Macs, build both versions and join them:
+
+```bash
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+cargo build --release --locked --target aarch64-apple-darwin
+cargo build --release --locked --target x86_64-apple-darwin
+lipo -create -output deviometry \
+  target/aarch64-apple-darwin/release/deviometry \
+  target/x86_64-apple-darwin/release/deviometry
+```
+
+The result is a plain program file, not an `.app`, so opening it from Finder also opens a Terminal
+window. It is not signed with an Apple developer certificate, so macOS blocks it after a download
+until the user allows it in **System Settings > Privacy & Security**.
+
+## Checking the build
+
+Run the tests:
+
+```bash
+cargo test --workspace --locked
+```
+
+With a dongle plugged in and no other program using it, also run the live test. It only receives:
+
+```bash
+cargo test -p sources --locked -- --ignored --nocapture
+```
+
+Then start the program, select the dongle and press **Start**. The status should change to
+**No signal**, or to **Measuring** when a transmitter is on.
+
+## Automatic builds on GitHub
+
+When the project is on GitHub, [build.yml](.github/workflows/build.yml) tests it and builds all three
+programs on GitHub's own computers. It runs for every push to `main` and every pull request, or when
+you start it from the **Actions** tab. The packages are at the bottom of the run's page.
+
+To prepare a release:
+
+1. Set the new `version` in `Cargo.toml`, run `cargo build` to update `Cargo.lock`, and commit both.
+2. Tag that commit with the same version and push the tag, for example:
+
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+3. When the run has finished, open **Releases** on GitHub, check the draft and publish it. GitHub adds
+   the matching source code by itself.
+
+| Package | Runs on |
+|---|---|
+| `deviometry-windows-x64.zip` | 64-bit Windows |
+| `deviometry-linux-x64.tar.gz` | 64-bit Linux (x86-64) with glibc 2.35 or later, such as Ubuntu 22.04 |
+| `deviometry-macos-universal.tar.gz` | Apple silicon and Intel Macs |
+
+The workflow uses a fixed Rust version, set at the top of the file.
+
+## Distributing the program
+
+The program is licensed under the GNU GPL, version 3. When you give someone the program file:
+
+- Include [LICENSE](LICENSE), [THIRD-PARTY.md](THIRD-PARTY.md) and the [licences](licences) folder.
+- Give them access to the complete source code for exactly that version, including the
+  `rtlsdr/vendor` folder and `Cargo.lock`. A download link next to the program is enough.
+- If you changed any libraries or updated Rust, collect the licence texts again first. This needs
+  Python 3:
+
+  ```bash
+  python tools/licences.py
+  ```

@@ -1,0 +1,2 @@
+# The same line endings everywhere, so builds and licence texts match on all systems.
+* text=auto eol=lf

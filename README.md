@@ -1,0 +1,117 @@
+# Deviometry
+
+Measures the FM deviation of two-way and amateur radio transmitters using an RTL-SDR dongle.
+
+It was created primarily for setting the transmit (TX) audio level for FM-based digital modes, such as
+APRS, packet radio and VardeFM.
+
+**Deviometry is not a scientific instrument.** It has not been compared with a calibrated deviation
+meter, so use its readings as a guide for adjustment, not as certified measurements.
+
+## How it measures
+
+[MEASUREMENT.md](MEASUREMENT.md) explains what each reading means, how it is made and how accurate it
+is.
+
+## Supported hardware
+
+| Dongle | Tuner chip |
+|---|---|
+| [RTL-SDR Blog V3](#rtl-sdr-blog-v3) | R820T / R860 |
+| [RTL-SDR Blog V4](#rtl-sdr-blog-v4) | R828D |
+| [RTL-SDR Blog V4L](#rtl-sdr-blog-v4l) (Lite) | R828S |
+
+The app has the RTL-SDR Blog driver built in, in a version that supports all three. There is no
+driver library to download, and any other RTL-SDR software you have keeps its own copy.
+
+### Before you connect a transmitter
+
+- **Never connect a transmitter directly to the dongle.** Transmit into a dummy load and pick up
+  the signal with a small antenna nearby, or use an attenuator rated for the transmitter's power.
+  Start with more attenuation than you think you need.
+- **Watch the bias tee in other software.** All three dongles can put 4.5 V DC on the antenna
+  connector. This app always switches it off, even if the dongle's memory is set to force it on.
+  Other software may not.
+
+### Installing the requirements
+
+Find your dongle below, then follow the steps for your operating system. You need to do this once
+per computer. If the dongle already works in other SDR software, you can probably skip it.
+
+#### RTL-SDR Blog V3
+
+- **Install:** [Windows](#windows), [Linux](#linux) or [macOS](#macos).
+- Below 24 MHz the V3 receives in a different way (direct sampling). The app switches to it
+  automatically, but the gain setting then has no effect.
+
+#### RTL-SDR Blog V4
+
+- **Install:** [Windows](#windows), [Linux](#linux) or [macOS](#macos).
+- The dongle should be listed in the app as **Blog V4**.
+
+#### RTL-SDR Blog V4L
+
+- **Install:** [Windows](#windows), [Linux](#linux) or [macOS](#macos).
+- The dongle should be listed in the app as **Blog V4L**.
+
+The V4 and V4L are recognised by the name stored in the dongle. If that name has been changed,
+they will not tune correctly.
+
+### Windows
+
+Windows needs the WinUSB driver for the dongle. You may have to repeat this for each dongle, and
+for each USB port you use.
+
+1. Plug in the dongle and wait a few seconds.
+2. Download [Zadig](https://zadig.akeo.ie/) and run it.
+3. Select **Options > List All Devices**.
+4. In the list, choose **Bulk-In, Interface (Interface 0)**. It may instead be called
+   `RTL2832U`, `RTL2832UHIDIR` or `Blog V4`. If it isn't there, clear
+   **Options > Ignore Hubs or Composite Parents**.
+5. Check that the USB ID is **0BDA 2838 00**. **Don't continue with any other device:** you would
+   replace the driver of, for example, your keyboard.
+6. Make sure **WinUSB** is shown to the right of the arrow, then click **Replace Driver** (or
+   **Install Driver**).
+
+If Windows reports the WinUSB driver as incompatible, the cause may be Memory Integrity (in
+**Windows Security > Device security > Core isolation details**). The RTL-SDR Blog guide advises
+turning it off. That is a Windows security feature, so weigh this up before you do.
+
+### Linux
+
+Linux needs permission rules for the dongle, and must not use it as a TV receiver. These commands
+are for Debian, Ubuntu and similar systems. Run them in this project's folder:
+
+```bash
+sudo cp rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules /etc/udev/rules.d/
+echo 'blacklist dvb_usb_rtl28xxu' | sudo tee /etc/modprobe.d/blacklist-dvb_usb_rtl28xxu.conf
+```
+
+Restart the computer. If the app can't open the dongle, check that your user is in the `plugdev`
+group.
+
+### macOS
+
+No extra driver should be needed.
+
+### Sources
+
+- [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog)
+- [RTL-SDR quick start guide](https://www.rtl-sdr.com/rtl-sdr-quick-start-guide/)
+- [V4 user guide](https://www.rtl-sdr.com/V4/) and [V4L user guide](https://www.rtl-sdr.com/V4L/)
+
+## Building from source
+
+See [BUILD.md](BUILD.md) for how to make a standalone program for Windows, Linux and macOS.
+
+## Licence
+
+Copyright © 2026 Claude and Bård Bjerke Johannessen
+
+Deviometry is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License, version 3](LICENSE), as published by the Free Software Foundation.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the licence for details.
+
+See [THIRD-PARTY.md](THIRD-PARTY.md) for the software it includes.

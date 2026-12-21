@@ -1,0 +1,10 @@
+[package]
+name = "sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+engine = { path = "../engine" }
+rtlsdr = { path = "../rtlsdr" }

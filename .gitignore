@@ -1,0 +1,29 @@
+# Build output
+/target/
+/dist/
+__pycache__/
+
+# Programs and packages, which GitHub builds
+*.exe
+*.exe.old
+*.dll
+*.pdb
+*.zip
+*.tar.gz
+
+# Radio recordings, which get very large
+*.iq
+*.cu8
+*.wav
+
+# Personal editor and tool settings
+.vscode/
+.idea/
+*.swp
+*~
+.claude/settings.local.json
+
+# Files made by the operating system
+.DS_Store
+Thumbs.db
+desktop.ini
