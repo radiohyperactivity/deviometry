@@ -1,6 +1,6 @@
 Licences of the Rust libraries in Deviometry
 
-Covers Windows, Linux and macOS, so a program for one of them may not contain every
+Covers Windows, Linux (x86-64 and ARM) and macOS, so a program for one of them may not contain every
 library listed. Where a library offers a choice of licences, all its texts are included.
 
 ab_glyph 0.2.33: Apache-2.0

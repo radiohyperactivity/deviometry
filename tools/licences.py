@@ -22,6 +22,7 @@ from pathlib import Path
 TARGETS = [
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
 ]
@@ -108,7 +109,7 @@ def main():
     line = "=" * 80
     parts = [
         "Licences of the Rust libraries in Deviometry\n\n"
-        "Covers Windows, Linux and macOS, so a program for one of them may not contain every\n"
+        "Covers Windows, Linux (x86-64 and ARM) and macOS, so a program for one of them may not contain every\n"
         "library listed. Where a library offers a choice of licences, all its texts are included.\n\n"
         + "\n".join(f"{p['name']} {p['version']}: {p['license']}" for p in found)
     ]

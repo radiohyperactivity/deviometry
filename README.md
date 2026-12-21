@@ -24,6 +24,9 @@ is.
 The app has the RTL-SDR Blog driver built in, in a version that supports all three. There is no
 driver library to download, and any other RTL-SDR software you have keeps its own copy.
 
+It runs on Windows, Linux and macOS, and on a Raspberry Pi with 64-bit Raspberry Pi OS. The Raspberry
+Pi version has not been tried on a Pi yet. A Pi 4 or 5 is likely to be needed for live measurement.
+
 ### Before you connect a transmitter
 
 - **Never connect a transmitter directly to the dongle.** Transmit into a dummy load and pick up
@@ -79,7 +82,7 @@ turning it off. That is a Windows security feature, so weigh this up before you 
 
 ### Linux
 
-Linux needs permission rules for the dongle, and must not use it as a TV receiver. These commands
+These steps are also for the Raspberry Pi. Linux needs permission rules for the dongle, and must not use it as a TV receiver. These commands
 are for Debian, Ubuntu and similar systems. Run them in this project's folder:
 
 ```bash

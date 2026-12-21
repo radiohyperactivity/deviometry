@@ -1,4 +1,4 @@
-# Tests the project and builds the program for Windows, Linux and macOS.
+# Tests the project and builds the program for Windows, Linux, Raspberry Pi and macOS.
 #
 # Every push to main and every pull request leaves the packages on the run's page.
 # Pushing a tag such as v0.1.0 also prepares a draft release for you to publish.
@@ -45,6 +45,12 @@ jobs:
           - name: linux-x64
             runner: ubuntu-22.04
             targets: x86_64-unknown-linux-gnu
+            program: deviometry
+            python: python3
+          # 64-bit Raspberry Pi OS. Built on an ARM machine, so the tests run on ARM too.
+          - name: linux-arm64
+            runner: ubuntu-22.04-arm
+            targets: aarch64-unknown-linux-gnu
             program: deviometry
             python: python3
           - name: macos-universal
@@ -118,10 +124,9 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ env.PACKAGE }}
-          path: |
-            dist/*.zip
-            dist/*.tar.gz
+          # Upload the package itself, rather than inside another zip file.
+          archive: false
+          path: dist/${{ env.PACKAGE }}.*
           if-no-files-found: error
 
   release:

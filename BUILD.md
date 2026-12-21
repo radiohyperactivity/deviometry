@@ -9,6 +9,7 @@ Build on the system you are building for: Windows on Windows, Linux on Linux, ma
 |---|---|---|
 | Windows | `target\release\deviometry.exe` | Yes, on Windows 11 (x64) |
 | Linux | `target/release/deviometry` | Yes, on Ubuntu 24.04 (x86-64), without a dongle |
+| Raspberry Pi | `target/release/deviometry` | Only on GitHub (ARM64), without a Pi or a dongle |
 | macOS | `target/release/deviometry` | **Not yet** |
 
 The first build downloads the Rust libraries, so it needs an internet connection. It takes about
@@ -35,6 +36,9 @@ The program is not signed, so Windows may show a SmartScreen warning when someon
 opens it.
 
 ## Linux
+
+These steps also work on a Raspberry Pi with 64-bit Raspberry Pi OS. Building there can take much
+longer.
 
 1. Install a C compiler. On Debian and Ubuntu:
 
@@ -126,7 +130,7 @@ Then start the program, select the dongle and press **Start**. The status should
 
 ## Automatic builds on GitHub
 
-When the project is on GitHub, [build.yml](.github/workflows/build.yml) tests it and builds all three
+When the project is on GitHub, [build.yml](.github/workflows/build.yml) tests it and builds all four
 programs on GitHub's own computers. It runs for every push to `main` and every pull request, or when
 you start it from the **Actions** tab. The packages are at the bottom of the run's page.
 
@@ -147,6 +151,7 @@ To prepare a release:
 |---|---|
 | `deviometry-windows-x64.zip` | 64-bit Windows |
 | `deviometry-linux-x64.tar.gz` | 64-bit Linux (x86-64) with glibc 2.35 or later, such as Ubuntu 22.04 |
+| `deviometry-linux-arm64.tar.gz` | Raspberry Pi with 64-bit Raspberry Pi OS (Bookworm or later), and other 64-bit ARM Linux |
 | `deviometry-macos-universal.tar.gz` | Apple silicon and Intel Macs |
 
 The workflow uses a fixed Rust version, set at the top of the file.
