@@ -156,6 +156,8 @@ jobs:
         with:
           path: packages
           merge-multiple: true
+          # Keep the Windows zip as it is, rather than unpacking it.
+          skip-decompress: true
 
       - name: Create the draft
         env:
