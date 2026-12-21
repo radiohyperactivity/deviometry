@@ -1,14 +1,12 @@
 # Tests the project and builds the program for Windows, Linux, Raspberry Pi and macOS.
 #
-# Every push to main and every pull request leaves the packages on the run's page.
-# Pushing a tag such as v0.1.0 also prepares a draft release for you to publish.
+# It runs only when asked: start it from the Actions tab (Build > Run workflow) and the packages are
+# left on the run's page. Pushing a tag such as v0.1.0 also runs it and prepares a draft release.
 name: Build
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -22,6 +20,8 @@ env:
   # Run tools/licences.py again when changing this.
   RUST: "1.100.1"
   CARGO_TERM_COLOR: always
+  # Debug information is not needed for the tests here, and makes the cache much larger.
+  CARGO_PROFILE_DEV_DEBUG: "0"
 
 defaults:
   run:
@@ -82,6 +82,20 @@ jobs:
           rustup toolchain install "$RUST" --profile minimal --component clippy --component rustfmt
           rustup default "$RUST"
           for target in $TARGETS; do rustup target add "$target"; done
+
+      # Keeps the compiled libraries between runs, so only our own code is compiled again. A release
+      # is always built from scratch. GitHub deletes a cache after a week without use.
+      - name: Reuse compiled libraries
+        if: github.ref_type != 'tag'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ matrix.name }}-rust-${{ env.RUST }}-${{ hashFiles('Cargo.lock', '.cargo/config.toml', 'rtlsdr/build.rs') }}
+          restore-keys: ${{ matrix.name }}-rust-${{ env.RUST }}-
 
       - name: Check formatting
         run: cargo fmt --all --check

@@ -131,8 +131,12 @@ Then start the program, select the dongle and press **Start**. The status should
 ## Automatic builds on GitHub
 
 When the project is on GitHub, [build.yml](.github/workflows/build.yml) tests it and builds all four
-programs on GitHub's own computers. It runs for every push to `main` and every pull request, or when
-you start it from the **Actions** tab. The packages are at the bottom of the run's page.
+programs on GitHub's own computers. It runs only when asked: open the **Actions** tab, choose
+**Build** and click **Run workflow**. The packages are at the bottom of the run's page. Pushing a
+version tag also runs it, as described below.
+
+Compiled libraries are kept between runs to make them quicker, but GitHub deletes them after a week
+without use. A release is always built from scratch.
 
 To prepare a release:
 
