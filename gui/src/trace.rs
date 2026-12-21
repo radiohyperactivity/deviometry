@@ -86,7 +86,16 @@ fn scale_for(peak: f32) -> f32 {
         .unwrap_or(24e3)
 }
 
-pub fn plot(ui: &mut Ui, trace: &Trace, span: f64, hold: Option<(f64, f64)>, dim: bool) {
+/// `dim` greys out the trace. `faint` shows it barely, with this word across it, for when
+/// there is no signal and the trace is only noise.
+pub fn plot(
+    ui: &mut Ui,
+    trace: &Trace,
+    span: f64,
+    hold: Option<(f64, f64)>,
+    dim: bool,
+    faint: Option<&str>,
+) {
     let size = ui.available_size().max(Vec2::new(200.0, 120.0));
     let (outer, _) = ui.allocate_exact_size(size, Sense::hover());
     let rect = Rect::from_min_max(
@@ -111,10 +120,14 @@ pub fn plot(ui: &mut Ui, trace: &Trace, span: f64, hold: Option<(f64, f64)>, dim
     };
     painter.hline(rect.x_range(), y(0.0), Stroke::new(1.0, weak));
     label(0.0, "0".into(), text);
+    // Labels closer than this would run into each other, so some are left out.
+    const ROOM: f32 = 16.0;
+    let mut last = 0.0;
     for reference in [2500.0, 5000.0, 10000.0, 20000.0] {
-        if reference > scale {
+        if reference > scale || y(last) - y(reference) < ROOM {
             continue;
         }
+        last = reference;
         for hz in [reference, -reference] {
             painter.hline(rect.x_range(), y(hz), Stroke::new(1.0, weak));
             label(hz, format!("{:+} k", hz / 1000.0), text);
@@ -122,7 +135,11 @@ pub fn plot(ui: &mut Ui, trace: &Trace, span: f64, hold: Option<(f64, f64)>, dim
     }
 
     let clipped = painter.with_clip_rect(rect);
-    let colour = if dim { weak } else { TRACE };
+    let colour = match (faint, dim) {
+        (Some(_), _) => weak.gamma_multiply(0.35),
+        (None, true) => weak,
+        (None, false) => TRACE,
+    };
     // Few enough points to follow the waveform itself: draw it as a curve.
     if columns.len() * 3 < rect.width() as usize {
         let curve = columns
@@ -154,6 +171,10 @@ pub fn plot(ui: &mut Ui, trace: &Trace, span: f64, hold: Option<(f64, f64)>, dim
             ];
             clipped.extend(Shape::dashed_line(&ends, Stroke::new(1.5, HOLD), 8.0, 5.0));
         }
+    }
+    if let Some(word) = faint {
+        let font = FontId::proportional(18.0);
+        painter.text(rect.center(), Align2::CENTER_CENTER, word, font, weak);
     }
 }
 

@@ -159,7 +159,7 @@ from that variation and shows at most 60 dB.
 
 ## Gain and overload
 
-**Automatic gain** watches the ADC level:
+The gain is always set automatically, and shown in the measuring view. It watches the ADC level:
 
 - Above −2 dBFS, it lowers the gain at once.
 - Below −14 dBFS for half a second, it raises the gain, aiming for −8 dBFS.

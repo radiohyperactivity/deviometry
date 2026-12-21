@@ -45,7 +45,7 @@ per computer. If the dongle already works in other SDR software, you can probabl
 
 - **Install:** [Windows](#windows), [Linux](#linux) or [macOS](#macos).
 - Below 24 MHz the V3 receives in a different way (direct sampling). The app switches to it
-  automatically, but the gain setting then has no effect.
+  automatically, but the gain then has no effect.
 
 #### RTL-SDR Blog V4
 

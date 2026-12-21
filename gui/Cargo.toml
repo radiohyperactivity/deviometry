@@ -10,6 +10,6 @@ name = "deviometry"
 path = "src/main.rs"
 
 [dependencies]
-eframe = "0.38.1"
+eframe = { version = "0.38.1", features = ["persistence"] }
 engine = { path = "../engine" }
 sources = { path = "../sources" }

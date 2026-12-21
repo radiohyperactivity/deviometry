@@ -82,16 +82,12 @@ pub fn summary(live: Option<&Live>) -> Summary {
     }
 }
 
-pub fn show(ui: &mut Ui, summary: &Summary) {
+/// The coloured light and the word beside it. The detail is left to the caller.
+pub fn light(ui: &mut Ui, summary: &Summary) {
     let colour = summary.light.colour(ui);
-    ui.horizontal(|ui| {
-        let (rect, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-        ui.painter().circle_filled(rect.center(), 5.0, colour);
-        ui.strong(summary.text);
-    });
-    if let Some(detail) = &summary.detail {
-        ui.label(detail);
-    }
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+    ui.painter().circle_filled(rect.center(), 5.0, colour);
+    ui.strong(summary.text);
 }
 
 #[cfg(test)]

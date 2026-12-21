@@ -35,9 +35,7 @@ const NO_DATA: Duration = Duration::from_secs(2);
 pub struct Settings {
     /// Signal frequency in hertz.
     pub frequency: u32,
-    /// Let the source choose `gain`, which it then updates.
-    pub auto_gain: bool,
-    /// One of [`GAINS`].
+    /// One of [`GAINS`]. The source chooses it automatically and updates it here.
     pub gain: i32,
 }
 
@@ -45,7 +43,6 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             frequency: 145_900_000,
-            auto_gain: true,
             // The signal is expected to be strong, so start low.
             gain: 0,
         }
@@ -136,14 +133,8 @@ impl Source for RtlSource {
             self.interruption = Some(Interruption::Lost);
         }
         let iq = from_cu8(&block);
-        if wanted.auto_gain
-            && let Some(gain) = self.auto_gain.update(&iq, wanted.gain)
-        {
-            let mut settings = self.settings.lock().unwrap();
-            // Unless the user has just taken over.
-            if settings.auto_gain {
-                settings.gain = gain;
-            }
+        if let Some(gain) = self.auto_gain.update(&iq, wanted.gain) {
+            self.settings.lock().unwrap().gain = gain;
         }
         Ok(iq)
     }
@@ -179,20 +170,27 @@ mod tests {
         println!("{found:#?}");
         assert!(!found.is_empty(), "no dongle found");
         for info in found {
-            let settings = Arc::new(Mutex::new(Settings {
-                auto_gain: false,
-                ..Settings::default()
-            }));
+            let settings = Arc::new(Mutex::new(Settings::default()));
             let mut source = RtlSource::open(info.index, settings.clone()).unwrap();
             assert_eq!(source.device.gains(), GAINS);
-            let mut engine = Engine::new(Config::new(RATE as f64, SIGNAL_OFFSET as f64)).unwrap();
-            for _ in 0..10 {
+
+            // Let the automatic gain settle first.
+            let (start, mut changes) = (Instant::now(), Vec::new());
+            while start.elapsed() < Duration::from_secs(5) {
                 source.read().unwrap();
+                if source.interruption() == Some(Interruption::Retuned) {
+                    changes.push((start.elapsed().as_millis(), source.device.gain()));
+                }
             }
+            println!("  automatic gain changes (ms, 0.1 dB): {changes:?}");
+            assert!(changes.len() < 8);
+            assert_eq!(settings.lock().unwrap().gain, source.device.gain());
+
+            let mut engine = Engine::new(Config::new(RATE as f64, SIGNAL_OFFSET as f64)).unwrap();
             let (start, mut samples, mut readings) = (Instant::now(), 0, Vec::new());
             while start.elapsed() < Duration::from_secs(4) {
                 let iq = source.read().unwrap();
-                assert_eq!(source.interruption(), None);
+                assert_ne!(source.interruption(), Some(Interruption::Lost));
                 samples += iq.len();
                 readings.extend(engine.push(&iq).readings);
             }
@@ -204,27 +202,10 @@ mod tests {
             assert!((rate / RATE as f64 - 1.0).abs() < 0.02);
             assert!(readings.len() >= 3);
 
-            *settings.lock().unwrap() = Settings {
-                frequency: 433_500_000,
-                gain: 297,
-                auto_gain: false,
-            };
+            settings.lock().unwrap().frequency = 433_500_000;
             source.read().unwrap();
             assert_eq!(source.interruption(), Some(Interruption::Retuned));
             assert_eq!(source.device.frequency(), 433_250_000);
-            assert_eq!(source.device.gain(), 297);
-
-            settings.lock().unwrap().auto_gain = true;
-            let (start, mut changes) = (Instant::now(), Vec::new());
-            while start.elapsed() < Duration::from_secs(5) {
-                source.read().unwrap();
-                if source.interruption() == Some(Interruption::Retuned) {
-                    changes.push((start.elapsed().as_millis(), source.device.gain()));
-                }
-            }
-            println!("  automatic gain changes (ms, 0.1 dB): {changes:?}");
-            assert!(changes.len() < 8);
-            assert_eq!(settings.lock().unwrap().gain, source.device.gain());
         }
     }
 
