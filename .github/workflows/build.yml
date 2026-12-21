@@ -150,4 +150,7 @@ jobs:
         run: |
           cd packages
           sha256sum -- * > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes -- *
+          # A version with a label, such as 0.1.0-beta.1, is marked as a pre-release.
+          prerelease=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --draft "${prerelease[@]}" --verify-tag --generate-notes -- *

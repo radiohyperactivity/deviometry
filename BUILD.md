@@ -136,7 +136,8 @@ you start it from the **Actions** tab. The packages are at the bottom of the run
 
 To prepare a release:
 
-1. Set the new `version` in `Cargo.toml`, run `cargo build` to update `Cargo.lock`, and commit both.
+1. Set the new `version` in `Cargo.toml`, such as `0.2.0`, or `0.2.0-beta.1` for a test version.
+   Run `cargo build` to update `Cargo.lock`, and commit both.
 2. Tag that commit with the same version and push the tag, for example:
 
    ```bash
@@ -144,7 +145,8 @@ To prepare a release:
    git push origin v0.1.0
    ```
 
-3. When the run has finished, open **Releases** on GitHub, check the draft and publish it. GitHub adds
+3. When the run has finished, open **Releases** on GitHub, check the draft and publish it. A
+   version with a label, such as `0.2.0-beta.1`, is already marked as a pre-release. GitHub adds
    the matching source code by itself.
 
 | Package | Runs on |
