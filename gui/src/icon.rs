@@ -27,6 +27,15 @@ const POINTS: usize = 400;
 
 /// The icon as RGBA bytes, `size` pixels square.
 pub fn rgba(size: u32) -> Vec<u8> {
+    padded(size, 0.0)
+}
+
+/// Space around the icon on macOS, as a part of the width: Apple's icons fill 824 of 1024.
+#[allow(dead_code)] // Used by the macOS icon tool only.
+pub const MACOS_MARGIN: f32 = 100.0 / 1024.0;
+
+/// The icon with `margin` of clear space on each side.
+pub fn padded(size: u32, margin: f32) -> Vec<u8> {
     // Points along one full cycle of the wave, to measure distances to.
     let wave: Vec<(f32, f32)> = (0..=POINTS)
         .map(|i| {
@@ -43,9 +52,16 @@ pub fn rgba(size: u32) -> Vec<u8> {
             let (mut colour, mut cover) = ([0f32; 3], 0f32);
             for sy in 0..SAMPLES {
                 for sx in 0..SAMPLES {
-                    let x = (column as f32 + (sx as f32 + 0.5) / SAMPLES as f32) / size as f32;
-                    let y = (row as f32 + (sy as f32 + 0.5) / SAMPLES as f32) / size as f32;
-                    if let Some(c) = sample(x, y, &wave, size >= LINES_FROM) {
+                    let at = |i: u32, s: u32| {
+                        let along = (i as f32 + (s as f32 + 0.5) / SAMPLES as f32) / size as f32;
+                        (along - margin) / (1.0 - 2.0 * margin)
+                    };
+                    let (x, y) = (at(column, sx), at(row, sy));
+                    if !(0.0..=1.0).contains(&x) || !(0.0..=1.0).contains(&y) {
+                        continue;
+                    }
+                    let shown = (size as f32 * (1.0 - 2.0 * margin)) as u32;
+                    if let Some(c) = sample(x, y, &wave, shown >= LINES_FROM) {
                         (0..3).for_each(|i| colour[i] += c[i]);
                         cover += 1.0;
                     }

@@ -107,9 +107,16 @@ lipo -create -output deviometry \
   target/x86_64-apple-darwin/release/deviometry
 ```
 
-The result is a plain program file, not an `.app`, so opening it from Finder also opens a Terminal
-window. It is not signed with an Apple developer certificate, so macOS blocks it after a download
-until the user allows it in **System Settings > Privacy & Security**.
+The result is a plain program file, so opening it from Finder also opens a Terminal window. To put
+it together as `Deviometry.app`, with its icon and the documents beside it, run:
+
+```bash
+python3 tools/macos_app.py deviometry dist/dmg
+```
+
+An app that is not signed with a Developer ID certificate and notarized by Apple is blocked after a
+download, until the user allows it in **System Settings > Privacy & Security**. The releases built
+on GitHub are signed and notarized: see [Signing the macOS app](#signing-the-macos-app).
 
 ## Checking the build
 
@@ -158,9 +165,35 @@ To prepare a release:
 | `deviometry-windows-x64.zip` | 64-bit Windows |
 | `deviometry-linux-x64.tar.gz` | 64-bit Linux (x86-64) with glibc 2.35 or later, such as Ubuntu 22.04 |
 | `deviometry-linux-arm64.tar.gz` | Raspberry Pi with 64-bit Raspberry Pi OS (Bookworm or later), and other 64-bit ARM Linux |
-| `deviometry-macos-universal.tar.gz` | Apple silicon and Intel Macs |
+| `deviometry-macos-universal.dmg` | Apple silicon and Intel Macs, macOS 11 or later |
 
 The workflow uses a fixed Rust version, set at the top of the file.
+
+### Signing the macOS app
+
+For a release, the Mac app is signed with a Developer ID certificate and sent to Apple for
+notarization, so it opens without warnings. Builds started by hand are not signed this way. This
+needs an Apple Developer Program membership, and five secrets in the GitHub repository, under
+**Settings > Secrets and variables > Actions**:
+
+| Secret | What it holds |
+|---|---|
+| `MACOS_CERTIFICATE` | The Developer ID Application certificate with its private key, exported as a `.p12` file and then turned into text with `base64` |
+| `MACOS_CERTIFICATE_PASSWORD` | The password chosen when exporting the `.p12` file |
+| `APPLE_API_KEY` | The whole text of an App Store Connect API key file (`AuthKey_....p8`), with the Developer role |
+| `APPLE_API_KEY_ID` | The key's Key ID |
+| `APPLE_API_ISSUER` | The Issuer ID shown above the list of keys |
+
+To turn the `.p12` file into text, run `base64 -i certificate.p12 | pbcopy` on a Mac, which copies
+it, or `certutil -encode certificate.p12 certificate.txt` on Windows. With `certutil`, leave out the
+first and last lines of the text file. Delete the text file afterwards, since it holds the private
+key.
+
+The signature shows the name registered with Apple. A release stops with an error if any of the
+secrets is missing, rather than publishing an unsigned app.
+
+The app is recognised by macOS as `io.github.radiohyperactivity.deviometry`, set in
+[macos_app.py](tools/macos_app.py). Don't change that once people have installed the app.
 
 ## Distributing the program
 

@@ -95,7 +95,8 @@ group.
 
 ### macOS
 
-No extra driver should be needed.
+Open the disk image (`.dmg`) and drag **Deviometry** onto **Applications**. No extra driver should
+be needed. The documents and licences are in a folder on the disk image.
 
 ### Sources
 
