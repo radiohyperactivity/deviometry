@@ -190,6 +190,17 @@ jobs:
             codesign --force --timestamp --sign "$IDENTITY" "dist/$PACKAGE.dmg"
           fi
 
+      - name: Check the disk image
+        if: runner.os == 'macOS'
+        run: |
+          mount=$(hdiutil attach -nobrowse -readonly "dist/$PACKAGE.dmg" | tail -1 | cut -f3-)
+          ls -la "$mount" "$mount/Deviometry.app/Contents" "$mount/Deviometry.app/Contents/MacOS"
+          plutil -lint "$mount/Deviometry.app/Contents/Info.plist"
+          plutil -extract CFBundleIdentifier raw "$mount/Deviometry.app/Contents/Info.plist"
+          codesign --verify --strict --verbose=2 "$mount/Deviometry.app"
+          lipo -info "$mount/Deviometry.app/Contents/MacOS/deviometry"
+          hdiutil detach "$mount"
+
       - name: Notarize the disk image
         if: runner.os == 'macOS' && github.ref_type == 'tag'
         env:
