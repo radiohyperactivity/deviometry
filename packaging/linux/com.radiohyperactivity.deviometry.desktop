@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Deviometry
+GenericName=FM deviation meter
+Comment=Measure the deviation of FM transmitters with an RTL-SDR dongle
+Exec=deviometry
+Icon=com.radiohyperactivity.deviometry
+Terminal=false
+Categories=Network;HamRadio;
+Keywords=RTL-SDR;SDR;FM;deviation;radio;
+StartupWMClass=com.radiohyperactivity.deviometry

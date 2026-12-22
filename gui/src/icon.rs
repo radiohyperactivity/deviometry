@@ -145,6 +145,28 @@ pub fn windows_resource() -> Vec<u8> {
     res
 }
 
+/// The icon as a Windows `.ico` file, with the same sizes as the program, for the installer.
+#[allow(dead_code)] // Used by the Windows icon tool only.
+pub fn windows_ico() -> Vec<u8> {
+    let images: Vec<Vec<u8>> = WINDOWS_SIZES.iter().map(|&size| bitmap(size)).collect();
+    let mut ico = vec![0, 0, 1, 0];
+    ico.extend((images.len() as u16).to_le_bytes());
+    // Each image follows the directory: a 6-byte header and 16 bytes for each entry.
+    let mut offset = 6 + 16 * images.len() as u32;
+    for (&size, image) in WINDOWS_SIZES.iter().zip(&images) {
+        let byte = if size >= 256 { 0 } else { size as u8 };
+        ico.extend([byte, byte, 0, 0]);
+        ico.extend([1u16, 32].iter().flat_map(|w| w.to_le_bytes()));
+        ico.extend((image.len() as u32).to_le_bytes());
+        ico.extend(offset.to_le_bytes());
+        offset += image.len() as u32;
+    }
+    for image in images {
+        ico.extend(image);
+    }
+    ico
+}
+
 /// One icon image as a Windows bitmap: a header, the pixels from the bottom row up in BGRA
 /// order, then an empty transparency mask, since the alpha channel already gives it.
 fn bitmap(size: u32) -> Vec<u8> {
@@ -176,6 +198,16 @@ mod tests {
         // The empty first entry, then the first icon image.
         assert_eq!(&res[..8], &[0, 0, 0, 0, 32, 0, 0, 0]);
         assert_eq!(u32::from_le_bytes(res[36..40].try_into().unwrap()), 32);
+    }
+
+    #[test]
+    fn windows_ico_is_well_formed() {
+        let ico = windows_ico();
+        assert_eq!(&ico[..6], &[0, 0, 1, 0, WINDOWS_SIZES.len() as u8, 0]);
+        // The last image ends exactly at the end of the file.
+        let last = 6 + 16 * (WINDOWS_SIZES.len() - 1);
+        let field = |at: usize| u32::from_le_bytes(ico[at..at + 4].try_into().unwrap()) as usize;
+        assert_eq!(field(last + 12) + field(last + 8), ico.len());
     }
 
     #[test]

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run by the Deviometry package once it is removed: stops applying its dongle rules.
+set -e
+
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    if [ -d /run/udev ]; then
+        udevadm control --reload-rules || true
+    fi
+fi

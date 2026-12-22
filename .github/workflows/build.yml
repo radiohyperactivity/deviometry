@@ -41,23 +41,31 @@ jobs:
             targets: x86_64-pc-windows-msvc
             program: deviometry.exe
             python: python
+            # The packages, added to the name below.
+            package: .zip
+            extra: -setup.exe
           # The oldest available, so the program also runs on older distributions.
           - name: linux-x64
             runner: ubuntu-22.04
             targets: x86_64-unknown-linux-gnu
             program: deviometry
             python: python3
+            package: .tar.gz
+            extra: .deb
           # 64-bit Raspberry Pi OS. Built on an ARM machine, so the tests run on ARM too.
           - name: linux-arm64
             runner: ubuntu-22.04-arm
             targets: aarch64-unknown-linux-gnu
             program: deviometry
             python: python3
+            package: .tar.gz
+            extra: .deb
           - name: macos-universal
             runner: macos-latest
             targets: aarch64-apple-darwin x86_64-apple-darwin
             program: deviometry
             python: python3
+            package: .dmg
     env:
       TARGETS: ${{ matrix.targets }}
       PROGRAM: ${{ matrix.program }}
@@ -134,8 +142,64 @@ jobs:
           fi
 
       - name: Pack
-        if: runner.os != 'macOS'
+        if: runner.os == 'Windows'
         run: $PYTHON tools/package.py "dist/$PROGRAM" "$PACKAGE"
+
+      - name: Pack for Linux
+        if: runner.os == 'Linux'
+        run: python3 tools/linux_package.py "dist/$PROGRAM" "$PACKAGE"
+
+      # Installs the package as a user would, checks the files and removes it again.
+      - name: Check the Linux package
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb --info "dist/$PACKAGE.deb"
+          sudo apt-get update -q
+          sudo apt-get install -y -q desktop-file-utils "./dist/$PACKAGE.deb"
+          desktop-file-validate /usr/share/applications/com.radiohyperactivity.deviometry.desktop
+          dpkg -L deviometry
+          test -x /usr/bin/deviometry
+          test -f /usr/lib/udev/rules.d/60-deviometry-rtl-sdr.rules
+          test -f /usr/share/icons/hicolor/256x256/apps/com.radiohyperactivity.deviometry.png
+          echo "The program's libraries:"
+          ldd /usr/bin/deviometry
+          sudo apt-get remove -y -q deviometry
+          if [ -e /usr/bin/deviometry ]; then
+            echo "::error::Removing the package left the program behind"
+            exit 1
+          fi
+
+      - name: Make the Windows installer
+        if: runner.os == 'Windows'
+        env:
+          # Keeps Git Bash from turning the /D options into file paths.
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          cargo run --quiet --locked -p gui --example windows-icon dist/deviometry.ico
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          numeric=$(echo "$version" | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+')
+          iscc="C:/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$iscc" ]; then choco install innosetup --no-progress -y; fi
+          "$iscc" /Q "/DVersion=$version" "/DNumericVersion=$numeric" tools/windows-installer.iss
+
+      # Installs for the current user, checks the files and removes it again.
+      - name: Check the Windows installer
+        if: runner.os == 'Windows'
+        env:
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          "dist/$PACKAGE-setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /NORESTART
+          app="$(cygpath "$LOCALAPPDATA")/Programs/Deviometry"
+          ls -la "$app" "$app/licences"
+          test -f "$app/deviometry.exe"
+          test -f "$(cygpath "$APPDATA")/Microsoft/Windows/Start Menu/Programs/Deviometry.lnk"
+          "$app/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          # The uninstaller finishes in the background.
+          for _ in $(seq 30); do [ -e "$app/deviometry.exe" ] || break; sleep 1; done
+          if [ -e "$app/deviometry.exe" ]; then
+            echo "::error::Uninstalling left the program behind"
+            exit 1
+          fi
 
       - name: Put the macOS app together
         if: runner.os == 'macOS'
@@ -193,7 +257,8 @@ jobs:
       - name: Check the disk image
         if: runner.os == 'macOS'
         run: |
-          mount=$(hdiutil attach -nobrowse -readonly "dist/$PACKAGE.dmg" | tail -1 | cut -f3-)
+          mount="$RUNNER_TEMP/dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "dist/$PACKAGE.dmg"
           ls -la "$mount" "$mount/Deviometry.app/Contents" "$mount/Deviometry.app/Contents/MacOS"
           plutil -lint "$mount/Deviometry.app/Contents/Info.plist"
           plutil -extract CFBundleIdentifier raw "$mount/Deviometry.app/Contents/Info.plist"
@@ -233,7 +298,14 @@ jobs:
         with:
           # Upload the package itself, rather than inside another zip file.
           archive: false
-          path: dist/${{ env.PACKAGE }}.*
+          path: dist/${{ env.PACKAGE }}${{ matrix.package }}
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.extra
+        with:
+          archive: false
+          path: dist/${{ env.PACKAGE }}${{ matrix.extra }}
           if-no-files-found: error
 
   release:

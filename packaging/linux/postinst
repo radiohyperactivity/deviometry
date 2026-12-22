@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run by the Deviometry package once it is installed: applies the dongle rules straight away,
+# so unplugging and replugging the dongle is enough.
+set -e
+
+if [ "$1" = configure ]; then
+    # Free a dongle that the TV receiver driver has already taken. This fails while the driver
+    # is in use, and then the next restart does it.
+    modprobe -r dvb_usb_rtl28xxu 2>/dev/null || true
+    if [ -d /run/udev ]; then
+        udevadm control --reload-rules || true
+        udevadm trigger --subsystem-match=usb || true
+    fi
+fi

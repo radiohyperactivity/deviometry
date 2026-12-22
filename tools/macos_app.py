@@ -120,6 +120,7 @@ def main(program, folder):
     print(f"{folder / (NAME + '.app')}, version {full}")
 
 
-if len(sys.argv) != 3:
-    sys.exit(__doc__)
-main(Path(sys.argv[1]), Path(sys.argv[2]))
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

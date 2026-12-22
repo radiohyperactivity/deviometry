@@ -80,18 +80,48 @@ If Windows reports the WinUSB driver as incompatible, the cause may be Memory In
 **Windows Security > Device security > Core isolation details**). The RTL-SDR Blog guide advises
 turning it off. That is a Windows security feature, so weigh this up before you do.
 
+To install the app, download `deviometry-windows-x64-setup.exe` from the release and run it. It
+installs for your user only, without administrator rights, and adds Deviometry to the Start menu.
+Remove it again under **Settings > Apps**. The installer is not signed, so Windows may say
+**Windows protected your PC**: click **More info**, then **Run anyway**. If you would rather not
+install anything, the zip file holds the same program: unpack it and run `deviometry.exe`.
+
 ### Linux
 
-These steps are also for the Raspberry Pi. Linux needs permission rules for the dongle, and must not use it as a TV receiver. These commands
-are for Debian, Ubuntu and similar systems. Run them in this project's folder:
+These steps are also for the Raspberry Pi.
+
+**Debian, Ubuntu, Linux Mint and Raspberry Pi OS:** download the `.deb` file from the release,
+`deviometry-linux-x64.deb` for a PC or `deviometry-linux-arm64.deb` for a Raspberry Pi, and install
+it from the folder you saved it in:
 
 ```bash
-sudo cp rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules /etc/udev/rules.d/
+sudo apt install ./deviometry-linux-x64.deb
+```
+
+The package also sets up the dongle: it gives the logged-in user access to it, and keeps Linux from
+using it as a TV receiver. Unplug the dongle and plug it in again afterwards. If the app still can't
+open it, restart the computer. Deviometry is then in the applications menu. Remove it with
+`sudo apt remove deviometry`.
+
+**Other distributions:** unpack the `.tar.gz` file and, in the folder it makes, copy the program
+and its menu entry and icons into your home folder:
+
+```bash
+mkdir -p ~/.local/bin ~/.local/share
+cp deviometry ~/.local/bin/
+cp -r share/. ~/.local/share/
+```
+
+Linux needs permission rules for the dongle, and must not use it as a TV receiver. In the same
+folder, run:
+
+```bash
+sudo cp rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules /etc/udev/rules.d/60-rtl-sdr.rules
 echo 'blacklist dvb_usb_rtl28xxu' | sudo tee /etc/modprobe.d/blacklist-dvb_usb_rtl28xxu.conf
 ```
 
 Restart the computer. If the app can't open the dongle, check that your user is in the `plugdev`
-group.
+group, or ask your distribution how to give it access to USB devices.
 
 ### macOS
 

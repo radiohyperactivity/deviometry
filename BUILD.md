@@ -32,8 +32,21 @@ The program runs on other Windows PCs without the Visual C++ Redistributable, be
 `.cargo/config.toml` builds Microsoft's C runtime into it. Each user still has to install the
 dongle's USB driver once: see [Windows in the README](README.md#windows).
 
-The program is not signed, so Windows may show a SmartScreen warning when someone downloads and
-opens it.
+The program and its installer are not signed, so Windows may show a SmartScreen warning when
+someone downloads and opens them.
+
+To make the installer as well, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), copy
+`target\release\deviometry.exe` to a `dist` folder in the project, and run, with the version from
+`Cargo.toml`:
+
+```powershell
+cargo run -p gui --example windows-icon -- dist\deviometry.ico
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DVersion=0.1.0 /DNumericVersion=0.1.0 tools\windows-installer.iss
+```
+
+It writes `dist\deviometry-windows-x64-setup.exe`. The installer is described in
+[windows-installer.iss](tools/windows-installer.iss), whose `AppGuid` is how Windows recognises
+the app when updating it. Don't change that once people have installed the app.
 
 ## Linux
 
@@ -72,6 +85,17 @@ it needs glibc 2.39.
   ```bash
   sudo apt install libxkbcommon-x11-0
   ```
+
+To pack the program as on GitHub, run `python3 tools/linux_package.py target/release/deviometry
+deviometry-linux-x64` on Debian or Ubuntu. It makes a `.deb` package and a `.tar.gz` file in
+`dist`, both with the menu entry and icons. The package also installs the dongle's permission rules
+and keeps the TV receiver driver off the dongle, and lists the libraries it needs, so `apt` installs
+them. The files it adds, other than the program and icons, are in
+[packaging/linux](packaging/linux).
+
+The desktop finds the menu entry and icon by the app's ID, `com.radiohyperactivity.deviometry`,
+set in [main.rs](gui/src/main.rs). Under Wayland, that is the only way a window gets its icon.
+Don't change the ID once people have installed the app.
 
 ## macOS
 
@@ -162,9 +186,12 @@ To prepare a release:
 
 | Package | Runs on |
 |---|---|
-| `deviometry-windows-x64.zip` | 64-bit Windows |
-| `deviometry-linux-x64.tar.gz` | 64-bit Linux (x86-64) with glibc 2.35 or later, such as Ubuntu 22.04 |
-| `deviometry-linux-arm64.tar.gz` | Raspberry Pi with 64-bit Raspberry Pi OS (Bookworm or later), and other 64-bit ARM Linux |
+| `deviometry-windows-x64-setup.exe` | 64-bit Windows 10 or later: the installer |
+| `deviometry-windows-x64.zip` | 64-bit Windows: the same program, without installing |
+| `deviometry-linux-x64.deb` | Ubuntu 22.04, Debian 12, Linux Mint 21 or later (x86-64): the package |
+| `deviometry-linux-x64.tar.gz` | 64-bit Linux (x86-64) with glibc 2.35 or later, without installing |
+| `deviometry-linux-arm64.deb` | Raspberry Pi with 64-bit Raspberry Pi OS (Bookworm or later): the package |
+| `deviometry-linux-arm64.tar.gz` | Raspberry Pi and other 64-bit ARM Linux, without installing |
 | `deviometry-macos-universal.dmg` | Apple silicon and Intel Macs, macOS 11 or later |
 
 The workflow uses a fixed Rust version, set at the top of the file.
