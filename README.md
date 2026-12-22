@@ -1,5 +1,7 @@
 # Deviometry
 
+<img src="docs/icon.png" alt="The Deviometry icon: a white wave between two dashed lines on orange">
+
 Measures the FM deviation of two-way and amateur radio transmitters using an RTL-SDR dongle.
 
 It was created primarily for setting the transmit (TX) audio level for FM-based digital modes, such as
@@ -7,6 +9,20 @@ APRS, packet radio and VardeFM.
 
 **Deviometry is not a scientific instrument.** It has not been compared with a calibrated deviation
 meter, so use its readings as a guide for adjustment, not as certified measurements.
+
+## Screenshots
+
+### Setup
+
+<img src="docs/setup.png" alt="The setup view: choosing the dongle and the frequency, 145.9 MHz, before pressing Start">
+
+### Measuring
+
+<img src="docs/measuring.png" alt="Measuring a transmitter on 145.9 MHz: peaks of 4.12 and 4.04 kHz, held peaks of 4.82 and 4.83 kHz, SNR 35 dB, and the deviation trace">
+
+### More readings
+
+<img src="docs/more.png" alt="The More view while measuring: 99.9% peaks, voice peaks, average peak, noise, carrier offset and CTCSS deviation">
 
 ## How it measures
 
