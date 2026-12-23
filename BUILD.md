@@ -99,8 +99,6 @@ Don't change the ID once people have installed the app.
 
 ## macOS
 
-These steps have not been tested on a Mac yet. The build on GitHub follows them, and it works.
-
 1. Install Apple's command line tools:
 
    ```bash
