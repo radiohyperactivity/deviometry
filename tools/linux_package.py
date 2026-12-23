@@ -87,6 +87,8 @@ def deb(program, name, share_folder):
     # Debian looks for the licence under this name.
     shutil.copy2("LICENSE", docs / "copyright")
     shutil.copytree("licences", docs / "licences")
+    # The icon and screenshots shown in the README.
+    shutil.copytree("docs", docs / "docs")
 
     (usr / "lib" / "udev" / "rules.d").mkdir(parents=True)
     shutil.copy2("rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules",

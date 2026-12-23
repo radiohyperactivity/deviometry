@@ -9,8 +9,8 @@ Build on the system you are building for: Windows on Windows, Linux on Linux, ma
 |---|---|---|
 | Windows | `target\release\deviometry.exe` | Yes, on Windows 11 (x64) |
 | Linux | `target/release/deviometry` | Yes, on Ubuntu 24.04 (x86-64), without a dongle |
-| Raspberry Pi | `target/release/deviometry` | Only on GitHub (ARM64), without a Pi or a dongle |
-| macOS | `target/release/deviometry` | **Not yet** |
+| Raspberry Pi | `target/release/deviometry` | Only on GitHub (ARM64). The program built there is tested on a Raspberry Pi 4 |
+| macOS | `target/release/deviometry` | Only on GitHub. The program built there is tested on a Mac |
 
 The first build downloads the Rust libraries, so it needs an internet connection. It takes about
 one to five minutes; later builds are quicker.
@@ -99,7 +99,7 @@ Don't change the ID once people have installed the app.
 
 ## macOS
 
-These steps have not been tested yet.
+These steps have not been tested on a Mac yet. The build on GitHub follows them, and it works.
 
 1. Install Apple's command line tools:
 

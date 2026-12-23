@@ -59,6 +59,8 @@ Source: "MEASUREMENT.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licences\*"; DestDir: "{app}\licences"; Flags: ignoreversion recursesubdirs
+; The icon and screenshots shown in the README.
+Source: "docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{autoprograms}\Deviometry"; Filename: "{app}\deviometry.exe"

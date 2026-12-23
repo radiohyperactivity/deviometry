@@ -20,6 +20,8 @@ INCLUDE = [
     "LICENSE",
     "THIRD-PARTY.md",
     "licences",
+    # The icon and screenshots shown in the README.
+    "docs",
     # At the same place as in the project, so the commands in the README work.
     "rtlsdr/vendor/rtl-sdr-blog/rtl-sdr.rules",
 ]

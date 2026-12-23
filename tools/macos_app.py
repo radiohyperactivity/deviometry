@@ -25,7 +25,8 @@ NAME = "Deviometry"
 IDENTIFIER = "com.radiohyperactivity.deviometry"
 # The oldest macOS the Rust compiler supports on Apple silicon.
 MINIMUM_MACOS = "11.0"
-DOCUMENTS = ["README.md", "MEASUREMENT.md", "LICENSE", "THIRD-PARTY.md", "licences"]
+# docs holds the icon and screenshots shown in the README.
+DOCUMENTS = ["README.md", "MEASUREMENT.md", "LICENSE", "THIRD-PARTY.md", "licences", "docs"]
 DOCUMENTS_FOLDER = "Documents and licences"
 
 # Image types in an .icns file, and the size each holds.

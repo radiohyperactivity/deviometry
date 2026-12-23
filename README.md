@@ -40,8 +40,8 @@ is.
 The app has the RTL-SDR Blog driver built in, in a version that supports all three. There is no
 driver library to download, and any other RTL-SDR software you have keeps its own copy.
 
-It runs on Windows, Linux and macOS, and on a Raspberry Pi with 64-bit Raspberry Pi OS. The Raspberry
-Pi version has not been tried on a Pi yet. A Pi 4 or 5 is likely to be needed for live measurement.
+It runs on Windows, Linux and macOS, and on a Raspberry Pi with 64-bit Raspberry Pi OS. A Raspberry
+Pi 4 keeps up with live measurement. Older models have not been tried.
 
 ### Before you connect a transmitter
 
